@@ -7,7 +7,7 @@ through the system is decided dynamically, not fixed.
 
 from typing import TypedDict, Optional
 from langgraph.graph import StateGraph, END
-
+from generate import generate_answer
 from router import classify_query
 from hybrid_retrieval import load_everything, hybrid_search
 
@@ -45,6 +45,11 @@ def retrieve_node(state: GraphState) -> GraphState:
     )
     return {**state, "retrieved_chunks": results}
 
+def generate_node(state: GraphState) -> GraphState:
+    """Takes retrieved chunks and generates a final grounded answer."""
+    answer = generate_answer(state["query"], state["retrieved_chunks"])
+    return {**state, "response": answer}
+
 
 def direct_response_node(state: GraphState) -> GraphState:
     """Handles GREETING and OUT_OF_SCOPE without retrieval."""
@@ -72,12 +77,11 @@ def build_graph():
 
     workflow.add_node("router", router_node)
     workflow.add_node("retrieve", retrieve_node)
+    workflow.add_node("generate", generate_node)
     workflow.add_node("direct_response", direct_response_node)
 
     workflow.set_entry_point("router")
 
-    # This is the key "agentic" piece: after the router runs, LangGraph
-    # calls decide_next_step() to pick which node runs next.
     workflow.add_conditional_edges(
         "router",
         decide_next_step,
@@ -87,8 +91,10 @@ def build_graph():
         },
     )
 
-    workflow.add_edge("retrieve", END)
-    workflow.add_edge("direct_response", END)
+    # New: after retrieval, always go to generation before ending
+    workflow.add_edge("retrieve", "generate")
+    workflow.add_edge("generate", END)
+    workflow.add_edge("direct_response", END)  
 
     return workflow.compile()
 
@@ -107,10 +113,4 @@ if __name__ == "__main__":
         print(f"Query: '{q}'")
         result = graph.invoke({"query": q, "category": None, "retrieved_chunks": None, "response": None})
         print(f"Category: {result['category']}")
-
-        if result.get("retrieved_chunks"):
-            print(f"Retrieved {len(result['retrieved_chunks'])} chunks:")
-            for chunk in result["retrieved_chunks"]:
-                print(f"  - page {chunk['page']}: {chunk['text'][:80]}...")
-        if result.get("response"):
-            print(f"Response: {result['response']}")
+        print(f"\nFinal Answer:\n{result['response']}")
