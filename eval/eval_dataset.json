@@ -1,0 +1,38 @@
+[
+  {
+    "question": "What is the hiring process?",
+    "expected_chunk_id": 12
+  },
+  {
+    "question": "What steps are involved in recruitment and selection?",
+    "expected_chunk_id": 12
+  },
+  {
+    "question": "What kind of training does HR provide to employees?",
+    "expected_chunk_id": 23
+  },
+  {
+    "question": "How does the organization support learning and development?",
+    "expected_chunk_id": 23
+  },
+  {
+    "question": "What benefits and compensation does HR manage?",
+    "expected_chunk_id": 34
+  },
+  {
+    "question": "Does the company offer retirement plans and insurance?",
+    "expected_chunk_id": 34
+  },
+  {
+    "question": "How is artificial intelligence used in modern HR?",
+    "expected_chunk_id": 45
+  },
+  {
+    "question": "What does the future of HR look like with remote work and analytics?",
+    "expected_chunk_id": 45
+  },
+  {
+    "question": "What is Human Resources responsible for overall?",
+    "expected_chunk_id": 0
+  }
+]
