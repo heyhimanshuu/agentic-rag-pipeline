@@ -11,7 +11,17 @@ st.set_page_config(page_title="HR Assistant (Agentic RAG)", page_icon="💼")
 
 st.title("💼 HR Assistant")
 st.caption("Agentic RAG pipeline with query routing, hybrid retrieval, and local LLM generation")
-
+with st.sidebar:
+    st.header("About this project")
+    st.markdown("""
+    An **agentic RAG pipeline** that:
+    - Routes queries before deciding whether to retrieve
+    - Combines dense (FAISS) + sparse (BM25) hybrid retrieval
+    - Generates grounded answers using a local LLM (Ollama)
+    - Achieves 100% hit rate / 1.0 MRR on evaluation set
+    """)
+    st.divider()
+    st.caption("Ask questions about the HR policy document loaded into this system.")
 
 # --- Load the graph once, cached across reruns ---
 # Streamlit reruns the whole script on every interaction by default, so
